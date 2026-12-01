@@ -1,217 +1,634 @@
-/*
- * MODELO DE JOGO — Jogos VR
- * -------------------------
- * Este arquivo é seu. Troque a lógica, o placar e as regras.
- * O que NÃO deve mudar é o contrato com o portal, explicado abaixo.
- */
-(function () {
-  "use strict";
+// ============================================================
+// JOGO: Estação Poliglota
+// Lógica completa das fases, dicas gramaticais, revisão e portal
+// ============================================================
 
-  // 1. Configuração: mude à vontade.
-  var CONFIG = {
-    rounds: 10,
-    title: "Clique no Alvo",
-  };
+// Banco de conteúdos separados por idioma (Inglês e Francês)
+const CONTEUDO_IDIOMAS = {
+  en: {
+    nome: "Inglês",
+    destino: "Londres / Nova York",
+    dicas: {
+      1: {
+        etapa: "📚 Etapa 1: Sala de Aula (Fases 1 a 3)",
+        titulo: "Verbo 'To Be' e Saudações",
+        texto: "Em inglês, usamos 'am' com 'I' (eu), 'is' para ele/ela (he/she/it) e 'are' para você/nós/eles (you/we/they).",
+        exemplo: "Exemplo: I am a student. (Eu sou um estudante.) / She is happy. (Ela está feliz.)"
+      },
+      4: {
+        etapa: "🪧 Etapa 2: Placas na Rua (Fases 4 a 7)",
+        titulo: "Palavras do Dia a Dia e Ações",
+        texto: "Muitas placas usam verbos diretos no imperativo (sem 'to') ou substantivos simples para indicar lugares e avisos.",
+        exemplo: "Exemplo: Push (Empurre) / Exit (Saída) / Ticket office (Bilheteria)."
+      },
+      8: {
+        etapa: "💬 Etapa 3: Conversas na Cidade (Fases 8 a 10)",
+        titulo: "Perguntas e Pedidos Educados",
+        texto: "Para pedir algo com educação em inglês, usamos 'Can I have...' ou 'Where is...' para perguntar onde fica um lugar.",
+        exemplo: "Exemplo: Where is the subway station? (Onde fica a estação de metrô?)"
+      }
+    },
+    questoes: [
+      {
+        tipo: "Completar frase",
+        cenario: "sala",
+        enunciado: "Complete a apresentação com a forma certa do verbo:",
+        frase: "Hello! My name ___ Lucas and I am 13 years old.",
+        opcoes: ["am", "is", "are"],
+        correta: 1,
+        explicacao: "'My name' equivale a 'it' (ele/isso), por isso usamos 'is'."
+      },
+      {
+        tipo: "Tradução",
+        cenario: "sala",
+        enunciado: "Como se diz 'Bom dia, como você está?' em inglês?",
+        frase: "Bom dia, como você está?",
+        opcoes: [
+          "Good night, who are you?",
+          "Good morning, how are you?",
+          "Good afternoon, where are you?"
+        ],
+        correta: 1,
+        explicacao: "'Good morning' significa bom dia e 'how are you?' significa como você está."
+      },
+      {
+        tipo: "Completar frase",
+        cenario: "sala",
+        enunciado: "Escolha o verbo correto para falar sobre seus amigos:",
+        frase: "They ___ my best friends at school.",
+        opcoes: ["am", "is", "are"],
+        correta: 2,
+        explicacao: "Com o pronome 'They' (eles/elas), sempre usamos 'are'."
+      },
+      {
+        tipo: "Ler placa",
+        cenario: "placas",
+        enunciado: "Você vê esta placa na porta de uma loja. O que ela significa?",
+        frase: "PULL TO OPEN",
+        opcoes: [
+          "Empurre para abrir",
+          "Puxe para abrir",
+          "Fechado para almoço"
+        ],
+        correta: 1,
+        explicacao: "'Pull' significa puxar (o contrário de 'Push', que significa empurrar)."
+      },
+      {
+        tipo: "Vocabulário",
+        cenario: "placas",
+        enunciado: "Você precisa pegar um trem. Qual placa você deve seguir?",
+        frase: "Placa da estação",
+        opcoes: [
+          "Way Out / Exit",
+          "Train Platform",
+          "No Parking"
+        ],
+        correta: 1,
+        explicacao: "'Train Platform' indica a plataforma de embarque dos trens."
+      },
+      {
+        tipo: "Completar frase",
+        cenario: "placas",
+        enunciado: "Complete o aviso sobre o horário do museu:",
+        frase: "The museum ___ at 9 o'clock every day.",
+        opcoes: ["open", "opens", "opening"],
+        correta: 1,
+        explicacao: "No presente simples, verbos com 'it' (the museum) ganham um 's' no final: 'opens'."
+      },
+      {
+        tipo: "Tradução",
+        cenario: "placas",
+        enunciado: "O que significa este aviso no transporte público?",
+        frase: "Mind the gap",
+        opcoes: [
+          "Cuidado com o vão entre o trem e a plataforma",
+          "Proibido comer aqui",
+          "Próxima parada: centro"
+        ],
+        correta: 0,
+        explicacao: "'Gap' é espaço ou vão, e 'mind' aqui significa prestar atenção ou ter cuidado."
+      },
+      {
+        tipo: "Conversa",
+        cenario: "conversa",
+        enunciado: "Você está em uma padaria e quer pedir um suco de laranja:",
+        frase: "___ I have an orange juice, please?",
+        opcoes: ["Can", "Am", "Does"],
+        correta: 0,
+        explicacao: "Usamos 'Can I have...' para fazer pedidos educados em lojas e restaurantes."
+      },
+      {
+        tipo: "Tradução",
+        cenario: "conversa",
+        enunciado: "Um turista pergunta algo para você. O que ele quer saber?",
+        frase: "Excuse me, where is the nearest library?",
+        opcoes: [
+          "Com licença, onde fica a livraria mais próxima?",
+          "Com licença, onde fica a biblioteca mais próxima?",
+          "Desculpe, que horas abre a biblioteca?"
+        ],
+        correta: 1,
+        explicacao: "'Library' é um falso cognato: significa biblioteca (livraria em inglês é 'bookstore')."
+      },
+      {
+        tipo: "Conversa",
+        cenario: "conversa",
+        enunciado: "Complete a resposta educada ao agradecer alguém:",
+        frase: "— Thank you very much! — You're ___!",
+        opcoes: ["welcome", "please", "sorry"],
+        correta: 0,
+        explicacao: "'You're welcome' é a expressão padrão em inglês para dizer 'De nada'."
+      }
+    ]
+  },
 
-  var state = {
-    score: 0,
-    round: 0,
-    startedAt: null,
-    finished: false,
-    timerId: null,
-  };
+  fr: {
+    nome: "Francês",
+    destino: "Paris",
+    dicas: {
+      1: {
+        etapa: "📚 Etapa 1: Sala de Aula (Fases 1 a 3)",
+        titulo: "Verbo 'Être' (Ser/Estar) e Cumprimentos",
+        texto: "Em francês, 'Je suis' significa 'Eu sou/estou' e 'Tu es' significa 'Você é/está'. Para dizer bom dia, usamos 'Bonjour'.",
+        exemplo: "Exemplo: Je suis étudiant. (Eu sou estudante.) / Bonjour, ça va ? (Bom dia, tudo bem?)"
+      },
+      4: {
+        etapa: "🪧 Etapa 2: Placas na Rua (Fases 4 a 7)",
+        titulo: "Artigos e Avisos Urbanos",
+        texto: "Em francês, 'Le' (masculino) e 'La' (feminino) significam 'o' e 'a'. Antes de vogal, viram 'L’'.",
+        exemplo: "Exemplo: La gare (A estação de trem) / L'entrée (A entrada) / Sortie (Saída)."
+      },
+      8: {
+        etapa: "💬 Etapa 3: Conversas na Cidade (Fases 8 a 10)",
+        titulo: "Pedindo Informações e Alimentos",
+        texto: "Para pedir algo com educação em um café, usamos 'Je voudrais...' (Eu gostaria de...) e sempre dizemos 'S'il vous plaît' (Por favor).",
+        exemplo: "Exemplo: Je voudrais un croissant, s'il vous plaît."
+      }
+    },
+    questoes: [
+      {
+        tipo: "Completar frase",
+        cenario: "sala",
+        enunciado: "Complete a frase dizendo quem você é:",
+        frase: "Bonjour ! Je ___ élève au collège.",
+        opcoes: ["suis", "es", "sont"],
+        correta: 0,
+        explicacao: "Com 'Je' (eu), a forma correta do verbo être é 'suis' (Je suis = Eu sou)."
+      },
+      {
+        tipo: "Tradução",
+        cenario: "sala",
+        enunciado: "Como se diz 'Obrigado(a)' em francês?",
+        frase: "Obrigado(a)",
+        opcoes: [
+          "Pardon",
+          "Merci",
+          "Au revoir"
+        ],
+        correta: 1,
+        explicacao: "'Merci' significa obrigado(a). 'Pardon' é desculpa/licença e 'Au revoir' é tchau."
+      },
+      {
+        tipo: "Completar frase",
+        cenario: "sala",
+        enunciado: "Escolha a palavra certa para perguntar 'Como você está?':",
+        frase: "Salut ! Comment ___ -tu ?",
+        opcoes: ["vas", "suis", "est"],
+        correta: 0,
+        explicacao: "Na expressão 'Comment vas-tu ?', usamos 'vas' (do verbo aller, ir) para perguntar como a pessoa vai."
+      },
+      {
+        tipo: "Ler placa",
+        cenario: "placas",
+        enunciado: "Você está no metrô de Paris e vê esta placa. Para onde ela aponta?",
+        frase: "SORTIE",
+        opcoes: [
+          "Entrada",
+          "Saída",
+          "Bilheteria"
+        ],
+        correta: 1,
+        explicacao: "'Sortie' vem do verbo 'sortir' (sair) e indica a saída."
+      },
+      {
+        tipo: "Vocabulário",
+        cenario: "placas",
+        enunciado: "Qual placa indica o local onde compramos pães e doces na França?",
+        frase: "Loja da esquina",
+        opcoes: [
+          "Boulangerie",
+          "Bibliothèque",
+          "Pharmacie"
+        ],
+        correta: 0,
+        explicacao: "'Boulangerie' é padaria em francês."
+      },
+      {
+        tipo: "Completar frase",
+        cenario: "placas",
+        enunciado: "Complete com o artigo correto antes de vogal:",
+        frase: "___ école est ouverte aujourd'hui. (A escola está aberta hoje.)",
+        opcoes: ["Le", "La", "L'"],
+        correta: 2,
+        explicacao: "Como 'école' começa com vogal, usamos 'L'' em vez de 'La'."
+      },
+      {
+        tipo: "Tradução",
+        cenario: "placas",
+        enunciado: "O que significa este aviso na porta?",
+        frase: "OUVERT",
+        opcoes: [
+          "Fechado",
+          "Aberto",
+          "Empurre"
+        ],
+        correta: 1,
+        explicacao: "'Ouvert' significa aberto (o contrário é 'Fermé', fechado)."
+      },
+      {
+        tipo: "Conversa",
+        cenario: "conversa",
+        enunciado: "Você quer pedir uma água em um café. Qual é a forma mais educada?",
+        frase: "___ une bouteille d'eau, s'il vous plaît.",
+        opcoes: ["Je voudrais", "Tu as", "Il est"],
+        correta: 0,
+        explicacao: "'Je voudrais' significa 'Eu gostaria' e é a forma mais educada de fazer um pedido."
+      },
+      {
+        tipo: "Tradução",
+        cenario: "conversa",
+        enunciado: "O que a pessoa está perguntando na rua?",
+        frase: "Où est la gare, s'il vous plaît ?",
+        opcoes: [
+          "Onde fica a estação de trem, por favor?",
+          "Que horas passa o ônibus, por favor?",
+          "Quanto custa o bilhete, por favor?"
+        ],
+        correta: 0,
+        explicacao: "'Où est' significa 'Onde fica' e 'la gare' é a estação de trem."
+      },
+      {
+        tipo: "Conversa",
+        cenario: "conversa",
+        enunciado: "Complete a despedida ao sair da loja:",
+        frase: "Merci beaucoup, bonne ___ ! (Muito obrigado, tenha um bom dia!)",
+        opcoes: ["journée", "nuit", "pomme"],
+        correta: 0,
+        explicacao: "'Bonne journée' é usado para desejar um bom dia ao se despedir."
+      }
+    ]
+  }
+};
 
-  var els = {
-    board: document.getElementById("board"),
-    score: document.getElementById("score"),
-    total: document.getElementById("total"),
-    timer: document.getElementById("timer"),
-    hint: document.getElementById("start-hint"),
-    restart: document.getElementById("restart"),
-    result: document.getElementById("result"),
-    resultText: document.getElementById("result-text"),
-    playAgain: document.getElementById("play-again"),
-  };
+// Variáveis de estado do jogo
+let idiomaAtual = "en";
+let indiceQuestao = 0;
+let acertos = 0;
+let filaErros = [];
+let emModoRevisao = false;
+let tempoInicio = 0;
+let respondeuAtual = false;
 
-  // 2. Avisa o portal que o jogo carregou.
-  window.parent.postMessage({ type: "vrgame:ready" }, "*");
+// Referências aos elementos da tela
+const palcoCenario = document.getElementById("palco-cenario");
+const iconeCenario = document.getElementById("icone-cenario");
+const legendaCenario = document.getElementById("legenda-cenario");
+const barraStatus = document.getElementById("barra-status");
+const textoFase = document.getElementById("texto-fase");
+const barraProgresso = document.getElementById("barra-progresso");
+const textoPontos = document.getElementById("texto-pontos");
 
-  function formatTime(ms) {
-    return (ms / 1000).toFixed(1).replace(".", ",") + "s";
+const telaInicio = document.getElementById("tela-inicio");
+const telaDica = document.getElementById("tela-dica");
+const telaJogo = document.getElementById("tela-jogo");
+const telaFim = document.getElementById("tela-fim");
+
+const etiquetaEtapa = document.getElementById("etiqueta-etapa");
+const tituloDica = document.getElementById("titulo-dica");
+const textoDica = document.getElementById("texto-dica");
+const exemploDica = document.getElementById("exemplo-dica");
+
+const tagTipo = document.getElementById("tag-tipo");
+const tagRevisao = document.getElementById("tag-revisao");
+const textoEnunciado = document.getElementById("texto-enunciado");
+const fraseDestaque = document.getElementById("frase-destaque");
+const listaOpcoes = document.getElementById("lista-opcoes");
+
+const caixaFeedback = document.getElementById("caixa-feedback");
+const tituloFeedback = document.getElementById("titulo-feedback");
+const textoFeedback = document.getElementById("texto-feedback");
+const btnProximo = document.getElementById("btn-proximo");
+
+// ============================================================
+// INTEGRAÇÃO COM O PORTAL (Mensagens postMessage)
+// ============================================================
+function notificarAlturaPortal() {
+  const altura = document.documentElement.scrollHeight;
+  window.parent.postMessage({ type: "vrgame:resize", height: altura }, "*");
+}
+
+window.addEventListener("message", (evento) => {
+  const dados = evento.data;
+  if (!dados || typeof dados !== "object") return;
+
+  if (dados.type === "vrgame:theme") {
+    const escuro = dados.theme === "dark" || dados.dark === true;
+    document.body.classList.toggle("tema-escuro", escuro);
+    notificarAlturaPortal();
   }
 
-  function startTimer() {
-    if (state.startedAt) return;
-    state.startedAt = Date.now();
-    state.timerId = window.setInterval(function () {
-      els.timer.textContent = formatTime(Date.now() - state.startedAt);
-    }, 100);
+  if (dados.type === "vrgame:fullscreen") {
+    if (dados.fullscreen && document.documentElement.requestFullscreen) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    } else if (!dados.fullscreen && document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {});
+    }
+    notificarAlturaPortal();
   }
+});
 
-  function stopTimer() {
-    if (state.timerId) {
-      window.clearInterval(state.timerId);
-      state.timerId = null;
+window.addEventListener("resize", notificarAlturaPortal);
+
+// ============================================================
+// CONTROLE DE TELAS E CENÁRIOS ANIMADOS
+// ============================================================
+function mostrarTela(telaAtiva) {
+  [telaInicio, telaDica, telaJogo, telaFim].forEach((tela) => {
+    tela.hidden = tela !== telaAtiva;
+  });
+  notificarAlturaPortal();
+}
+
+function atualizarCenario(tipoCenario, textoCustomizado) {
+  palcoCenario.className = "palco-cenario";
+  iconeCenario.className = "elemento-central";
+  // Força reinício da animação CSS
+  void iconeCenario.offsetWidth;
+
+  if (tipoCenario === "aeroporto") {
+    palcoCenario.classList.add("cenario-aeroporto");
+    iconeCenario.textContent = "🛫";
+    legendaCenario.textContent = textoCustomizado || "Escolha seu destino para decolar!";
+  } else if (tipoCenario === "voo") {
+    palcoCenario.classList.add("cenario-voo");
+    iconeCenario.textContent = "✈️";
+    iconeCenario.classList.add("animar-aviao");
+    legendaCenario.textContent = textoCustomizado || "Decolando rumo ao novo idioma...";
+  } else if (tipoCenario === "sala") {
+    palcoCenario.classList.add("cenario-sala");
+    iconeCenario.textContent = "🏫";
+    iconeCenario.classList.add("animar-cenario");
+    legendaCenario.textContent = textoCustomizado || "Cenário 1: Sala de Aula";
+  } else if (tipoCenario === "placas") {
+    palcoCenario.classList.add("cenario-placas");
+    iconeCenario.textContent = "🪧";
+    iconeCenario.classList.add("animar-cenario");
+    legendaCenario.textContent = textoCustomizado || "Cenário 2: Lendo Placas na Rua";
+  } else if (tipoCenario === "conversa") {
+    palcoCenario.classList.add("cenario-conversa");
+    iconeCenario.textContent = "🗣️";
+    iconeCenario.classList.add("animar-cenario");
+    legendaCenario.textContent = textoCustomizado || "Cenário 3: Conversando na Cidade";
+  }
+}
+
+function atualizarBarraStatus() {
+  const totalFases = CONTEUDO_IDIOMAS[idiomaAtual].questoes.length;
+  if (emModoRevisao) {
+    textoFase.textContent = `Revisão (${filaErros.length} restante${filaErros.length > 1 ? "s" : ""})`;
+    barraProgresso.style.width = "100%";
+  } else {
+    const numeroAtual = Math.min(indiceQuestao + 1, totalFases);
+    textoFase.textContent = `Fase ${numeroAtual}/${totalFases}`;
+    const porcentagem = (indiceQuestao / totalFases) * 100;
+    barraProgresso.style.width = `${porcentagem}%`;
+  }
+  textoPontos.textContent = `Acertos: ${acertos}`;
+}
+
+// ============================================================
+// FLUXO DO JOGO
+// ============================================================
+function iniciarViagem(idioma) {
+  idiomaAtual = idioma;
+  indiceQuestao = 0;
+  acertos = 0;
+  filaErros = [];
+  emModoRevisao = false;
+  tempoInicio = Date.now();
+
+  const dadosIdioma = CONTEUDO_IDIOMAS[idiomaAtual];
+  barraStatus.hidden = false;
+  atualizarBarraStatus();
+
+  // Animação inicial do avião indo até o país do idioma
+  atualizarCenario("voo", `Voando para ${dadosIdioma.destino} (${dadosIdioma.nome})...`);
+  mostrarTela(telaDica);
+  exibirDicaEtapa(1);
+}
+
+function exibirDicaEtapa(numeroFase) {
+  const dica = CONTEUDO_IDIOMAS[idiomaAtual].dicas[numeroFase];
+  etiquetaEtapa.textContent = dica.etapa;
+  tituloDica.textContent = dica.titulo;
+  textoDica.textContent = dica.texto;
+  exemploDica.textContent = dica.exemplo;
+  mostrarTela(telaDica);
+}
+
+function carregarQuestaoAtual() {
+  respondeuAtual = false;
+  caixaFeedback.hidden = true;
+  caixaFeedback.className = "caixa-feedback";
+  listaOpcoes.innerHTML = "";
+
+  const questoes = CONTEUDO_IDIOMAS[idiomaAtual].questoes;
+  const indiceReal = emModoRevisao ? filaErros[0] : indiceQuestao;
+  const questao = questoes[indiceReal];
+
+  atualizarBarraStatus();
+  atualizarCenario(questao.cenario);
+
+  tagTipo.textContent = questao.tipo;
+  tagRevisao.hidden = !emModoRevisao;
+  textoEnunciado.textContent = questao.enunciado;
+  fraseDestaque.textContent = questao.frase;
+
+  questao.opcoes.forEach((textoOpcao, index) => {
+    const botao = document.createElement("button");
+    botao.type = "button";
+    botao.className = "btn-opcao";
+    botao.textContent = textoOpcao;
+    botao.addEventListener("click", () => verificarResposta(index, botao));
+    listaOpcoes.appendChild(botao);
+  });
+
+  mostrarTela(telaJogo);
+}
+
+function verificarResposta(indiceEscolhido, botaoClicado) {
+  if (respondeuAtual) return;
+  respondeuAtual = true;
+
+  const questoes = CONTEUDO_IDIOMAS[idiomaAtual].questoes;
+  const indiceReal = emModoRevisao ? filaErros[0] : indiceQuestao;
+  const questao = questoes[indiceReal];
+  const todosBotoes = listaOpcoes.querySelectorAll(".btn-opcao");
+
+  todosBotoes.forEach((btn, idx) => {
+    btn.disabled = true;
+    if (idx === questao.correta) {
+      btn.classList.add("correta");
+    }
+  });
+
+  const acertou = indiceEscolhido === questao.correta;
+
+  if (acertou) {
+    acertos += 1;
+    caixaFeedback.classList.add("acerto");
+    tituloFeedback.textContent = "✅ Muito bem! Resposta correta!";
+    if (emModoRevisao) {
+      // Remove da fila de erros pois agora acertou
+      filaErros.shift();
+    }
+  } else {
+    botaoClicado.classList.add("incorreta");
+    caixaFeedback.classList.add("erro");
+    tituloFeedback.textContent = "❌ Ops, não foi dessa vez!";
+    if (!emModoRevisao) {
+      // Guarda o número da questão para refazer no final
+      filaErros.push(indiceReal);
+    } else {
+      // Se errar de novo na revisão, manda para o fim da fila
+      const erroAtual = filaErros.shift();
+      filaErros.push(erroAtual);
     }
   }
 
-  function spawnTarget() {
-    var old = els.board.querySelector(".target");
-    if (old) old.remove();
+  textoFeedback.textContent = questao.explicacao;
+  caixaFeedback.hidden = false;
+  atualizarBarraStatus();
+  notificarAlturaPortal();
+}
 
-    var size = 64;
-    var maxX = Math.max(0, els.board.clientWidth - size - 8);
-    var maxY = Math.max(0, els.board.clientHeight - size - 8);
+function avancarEtapa() {
+  const questoes = CONTEUDO_IDIOMAS[idiomaAtual].questoes;
 
-    var button = document.createElement("button");
-    button.type = "button";
-    button.className = "target";
-    button.setAttribute("aria-label", "Alvo " + (state.round + 1));
-    button.style.left = 4 + Math.random() * maxX + "px";
-    button.style.top = 4 + Math.random() * maxY + "px";
-    button.addEventListener("click", hitTarget);
-    els.board.appendChild(button);
-    button.focus();
-  }
+  if (!emModoRevisao) {
+    indiceQuestao += 1;
 
-  function hitTarget() {
-    if (state.finished) return;
-    startTimer();
-
-    state.score += 1;
-    state.round += 1;
-    els.score.textContent = String(state.score);
-
-    if (state.round >= CONFIG.rounds) {
-      finish();
+    // Verifica se há uma dica gramatical antes das fases 4 e 8
+    if (indiceQuestao === 3) {
+      atualizarCenario("placas", "Chegando às ruas da cidade!");
+      exibirDicaEtapa(4);
+      return;
+    }
+    if (indiceQuestao === 7) {
+      atualizarCenario("conversa", "Hora de conversar com os moradores!");
+      exibirDicaEtapa(8);
       return;
     }
 
-    spawnTarget();
-  }
-
-  function finish() {
-    state.finished = true;
-    stopTimer();
-    var timeMs = state.startedAt ? Date.now() - state.startedAt : 0;
-
-    els.result.hidden = false;
-    els.resultText.textContent =
-      "Você acertou " +
-      state.score +
-      " de " +
-      CONFIG.rounds +
-      " alvos em " +
-      formatTime(timeMs) +
-      ".";
-
-    // 3. Avisa o portal que a partida terminou e envia o resultado.
-    window.parent.postMessage(
-      {
-        type: "vrgame:finish",
-        score: state.score,
-        maxScore: CONFIG.rounds,
-        timeMs: timeMs,
-        detail: { mode: "template" },
-      },
-      "*"
-    );
-  }
-
-  function reset() {
-    stopTimer();
-    state.score = 0;
-    state.round = 0;
-    state.startedAt = null;
-    state.finished = false;
-    els.score.textContent = "0";
-    els.timer.textContent = "0,0s";
-    els.result.hidden = true;
-    els.hint.hidden = false;
-    els.total.textContent = String(CONFIG.rounds);
-
-    var old = els.board.querySelector(".target");
-    if (old) old.remove();
-  }
-
-  // 4. O portal avisa se o tema é claro ou escuro.
-  function applyTheme(theme) {
-    if (theme === "dark" || theme === "light") {
-      document.documentElement.dataset.theme = theme;
-    }
-  }
-
-  // Na nova aba não existe portal: ?theme= > localStorage > preferência do sistema.
-  function preferredTheme() {
-    try {
-      var fromQuery = new URLSearchParams(window.location.search).get("theme");
-      if (fromQuery === "dark" || fromQuery === "light") return fromQuery;
-    } catch (error) {
-      // URLSearchParams indisponível: segue para a próxima opção
+    if (indiceQuestao < questoes.length) {
+      carregarQuestaoAtual();
+      return;
     }
 
-    try {
-      var saved = window.localStorage.getItem("theme");
-      if (saved === "dark" || saved === "light") return saved;
-    } catch (error) {
-      // armazenamento bloqueado: usa a preferência do sistema
+    // Terminou as 10 fases principais: verifica se há erros para revisar
+    if (filaErros.length > 0) {
+      emModoRevisao = true;
+      atualizarCenario("voo", "🔄 Hora de revisar e refazer os desafios que você errou!");
+      carregarQuestaoAtual();
+      return;
     }
 
-    return window.matchMedia("(prefers-color-scheme: dark)").matches
-      ? "dark"
-      : "light";
+    finalizarJogo();
+  } else {
+    // Está no modo de revisão
+    if (filaErros.length > 0) {
+      carregarQuestaoAtual();
+    } else {
+      finalizarJogo();
+    }
+  }
+}
+
+function finalizarJogo() {
+  const totalFases = CONTEUDO_IDIOMAS[idiomaAtual].questoes.length;
+  const metaMinima = 7;
+  const venceu = acertos >= metaMinima;
+  const tempoTotalMs = Date.now() - tempoInicio;
+
+  barraProgresso.style.width = "100%";
+  textoFase.textContent = "Concluído!";
+
+  const iconeResultado = document.getElementById("icone-resultado");
+  const tituloResultado = document.getElementById("titulo-resultado");
+  const resumoPontos = document.getElementById("resumo-pontos");
+  const mensagemFinal = document.getElementById("mensagem-final");
+
+  if (venceu) {
+    iconeResultado.textContent = "🏆";
+    tituloResultado.textContent = "Parabéns! Você venceu a viagem!";
+    atualizarCenario("voo", `Missão cumprida em ${CONTEUDO_IDIOMAS[idiomaAtual].nome}!`);
+    mensagemFinal.textContent = "Você dominou a gramática básica, entendeu placas e mandou bem nas conversas do dia a dia!";
+  } else {
+    iconeResultado.textContent = "🧭";
+    tituloResultado.textContent = "Quase lá! Tente mais uma vez";
+    atualizarCenario("aeroporto", "Continue praticando para bater a meta!");
+    mensagemFinal.textContent = `Você precisava de pelo menos ${metaMinima} acertos para vencer. Que tal jogar de novo e superar esse desafio?`;
   }
 
-  var lastHeight = 0;
+  resumoPontos.textContent = `Sua pontuação: ${acertos} de ${totalFases} acertos`;
+  mostrarTela(telaFim);
 
-  function reportHeight() {
-    var height = Math.ceil(document.body.getBoundingClientRect().height);
-    if (Math.abs(height - lastHeight) < 4) return;
-    lastHeight = height;
-    window.parent.postMessage({ type: "vrgame:resize", height: height }, "*");
-  }
+  // Envia resultado final ao portal
+  window.parent.postMessage(
+    {
+      type: "vrgame:finish",
+      score: acertos,
+      maxScore: totalFases,
+      timeMs: tempoTotalMs,
+      detail: { jogo: "estacao-poliglota" }
+    },
+    "*"
+  );
+}
 
-  window.addEventListener("message", function (event) {
-    if (!event.data) return;
-
-    if (event.data.type === "vrgame:theme") {
-      applyTheme(event.data.theme);
-    }
-
-    if (event.data.type === "vrgame:fullscreen") {
-      document.documentElement.classList.toggle(
-        "is-fullscreen",
-        Boolean(event.data.fullscreen)
-      );
-    }
+// ============================================================
+// EVENTOS DOS BOTÕES
+// ============================================================
+document.querySelectorAll(".btn-idioma").forEach((botao) => {
+  botao.addEventListener("click", () => {
+    iniciarViagem(botao.dataset.idioma);
   });
+});
 
-  els.board.addEventListener("pointerdown", function () {
-    if (state.round === 0 && !state.finished) {
-      els.hint.hidden = true;
-      spawnTarget();
-    }
-  });
+document.getElementById("btn-comecar-etapa").addEventListener("click", () => {
+  carregarQuestaoAtual();
+});
 
-  els.restart.addEventListener("click", reset);
-  els.playAgain.addEventListener("click", reset);
+btnProximo.addEventListener("click", avancarEtapa);
 
-  applyTheme(preferredTheme());
+document.getElementById("btn-jogar-novamente").addEventListener("click", () => {
+  iniciarViagem(idiomaAtual);
+});
 
-  if (window.self === window.top) {
-    document.documentElement.classList.add("is-standalone");
-  }
+document.getElementById("btn-trocar-idioma").addEventListener("click", () => {
+  barraStatus.hidden = true;
+  atualizarCenario("aeroporto");
+  mostrarTela(telaInicio);
+});
 
-  window.addEventListener("storage", function (event) {
-    if (event.key === "theme") applyTheme(event.newValue);
-  });
+document.getElementById("btn-tema").addEventListener("click", () => {
+  document.body.classList.toggle("tema-escuro");
+  notificarAlturaPortal();
+});
 
-  window.addEventListener("resize", reportHeight);
-  if ("ResizeObserver" in window) {
-    new ResizeObserver(reportHeight).observe(document.body);
-  }
-  window.requestAnimationFrame(reportHeight);
-
-  els.total.textContent = String(CONFIG.rounds);
-  document.getElementById("title").textContent = CONFIG.title;
-})();
+// Inicialização ao carregar a página
+window.addEventListener("DOMContentLoaded", () => {
+  atualizarCenario("aeroporto");
+  window.parent.postMessage({ type: "vrgame:ready" }, "*");
+  notificarAlturaPortal();
+});

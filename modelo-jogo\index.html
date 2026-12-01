@@ -1,48 +1,107 @@
-<!doctype html>
-<html lang="pt-BR" data-theme="light">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light dark" />
-    <title>Modelo de Jogo — Jogos VR</title>
-    <link rel="stylesheet" href="style.css" />
-  </head>
-  <body>
-    <div class="app">
-      <header class="top">
-        <div>
-          <span class="kicker">Modelo</span>
-          <h1 id="title">Clique no Alvo</h1>
-          <p class="subtitle">Troque este jogo pelo seu. O contrato já está pronto.</p>
-        </div>
-        <button id="restart" class="btn" type="button">Reiniciar</button>
-      </header>
-
-      <main>
-        <div class="hud">
-          <span class="pill">Alvos: <strong id="score">0</strong>/<span id="total">10</span></span>
-          <span class="pill">Tempo: <strong id="timer">0,0s</strong></span>
-        </div>
-
-        <div id="board" class="board" aria-label="Área do jogo">
-          <p id="start-hint" class="start-hint">Clique no alvo para começar</p>
-        </div>
-      </main>
-
-      <footer class="bottom">
-        <p>Este é o arquivo <code>game.js</code>. Leia os comentários e adapte.</p>
-      </footer>
-    </div>
-
-    <div id="result" class="overlay" hidden>
-      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="result-title">
-        <div class="modal-icon" aria-hidden="true">🎯</div>
-        <h2 id="result-title">Muito bem!</h2>
-        <p id="result-text">Você concluiu o jogo.</p>
-        <button id="play-again" class="btn btn-primary full" type="button">Jogar de novo</button>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Estação Poliglota</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="container-principal" id="app">
+    <!-- Cabeçalho com título, barra de progresso e botão de tema -->
+    <header class="cabecalho">
+      <div class="info-topo">
+        <span class="badge-titulo">✈️ Estação Poliglota</span>
+        <button type="button" id="btn-tema" class="btn-icone" aria-label="Alternar tema claro ou escuro" title="Mudar tema">
+          🌓 Tema
+        </button>
       </div>
-    </div>
+      <div class="barra-status" id="barra-status" hidden>
+        <span id="texto-fase">Fase 1/10</span>
+        <div class="trilha-progresso" aria-hidden="true">
+          <div class="preenchimento-progresso" id="barra-progresso"></div>
+        </div>
+        <span id="texto-pontos">Acertos: 0</span>
+      </div>
+    </header>
 
-    <script src="game.js"></script>
-  </body>
+    <!-- Palco visual com animações do avião e cenários -->
+    <section class="palco-cenario cenario-aeroporto" id="palco-cenario" aria-live="polite">
+      <div class="ceu-nuvens" aria-hidden="true">
+        <span class="nuvem nuvem-1">☁️</span>
+        <span class="nuvem nuvem-2">☁️</span>
+      </div>
+      <div class="elemento-central" id="icone-cenario">🛫</div>
+      <p class="legenda-cenario" id="legenda-cenario">Escolha seu destino para decolar!</p>
+    </section>
+
+    <!-- Tela 1: Escolha do idioma -->
+    <section class="tela ativa" id="tela-inicio">
+      <h1>Para onde vamos viajar hoje?</h1>
+      <p class="subtitulo">
+        Escolha um idioma para aprender dicas rápidas de gramática, traduzir frases do dia a dia e praticar vocabulário.
+      </p>
+      <div class="grade-idiomas">
+        <button type="button" class="btn-idioma" data-idioma="en">
+          <span class="bandeira">🇬🇧 / 🇺🇸</span>
+          <strong>Inglês</strong>
+          <small>Verbos, cotidiano e diálogos</small>
+        </button>
+        <button type="button" class="btn-idioma" data-idioma="fr">
+          <span class="bandeira">🇫🇷</span>
+          <strong>Francês</strong>
+          <small>Expressões, placas e conversas</small>
+        </button>
+      </div>
+      <p class="meta-info">🎯 Meta para vencer: acertar pelo menos <strong>7 de 10</strong> desafios (com revisão dos erros no final!).</p>
+    </section>
+
+    <!-- Tela 2: Cartão de Dica Gramatical antes da etapa -->
+    <section class="tela" id="tela-dica" hidden>
+      <div class="cartao-gramatica">
+        <span class="etiqueta-gramatica" id="etiqueta-etapa">📚 Etapa 1: Sala de Aula</span>
+        <h2 id="titulo-dica">Dica Rápida de Gramática</h2>
+        <p class="texto-dica" id="texto-dica"></p>
+        <div class="exemplo-dica" id="exemplo-dica"></div>
+      </div>
+      <button type="button" id="btn-comecar-etapa" class="btn-primario">Entendi, vamos praticar!</button>
+    </section>
+
+    <!-- Tela 3: Desafio / Pergunta -->
+    <section class="tela" id="tela-jogo" hidden>
+      <div class="cabecalho-questao">
+        <span class="tag-tipo" id="tag-tipo">Tradução</span>
+        <span class="tag-revisao" id="tag-revisao" hidden>🔄 Revisão do Erro</span>
+      </div>
+
+      <h2 class="enunciado" id="texto-enunciado"></h2>
+      <div class="frase-destaque" id="frase-destaque"></div>
+
+      <div class="lista-opcoes" id="lista-opcoes" role="group" aria-label="Opções de resposta"></div>
+
+      <!-- Caixa de explicação após responder -->
+      <div class="caixa-feedback" id="caixa-feedback" hidden aria-live="assertive">
+        <strong id="titulo-feedback"></strong>
+        <p id="texto-feedback"></p>
+        <button type="button" id="btn-proximo" class="btn-primario">Continuar ➡️</button>
+      </div>
+    </section>
+
+    <!-- Tela 4: Resultado Final -->
+    <section class="tela" id="tela-fim" hidden>
+      <div class="cartao-resultado">
+        <div class="icone-resultado" id="icone-resultado">🏆</div>
+        <h2 id="titulo-resultado">Viagem Concluída!</h2>
+        <p class="resumo-pontos" id="resumo-pontos"></p>
+        <p class="mensagem-final" id="mensagem-final"></p>
+      </div>
+      <div class="acoes-finais">
+        <button type="button" id="btn-jogar-novamente" class="btn-primario">Jogar Novamente 🔄</button>
+        <button type="button" id="btn-trocar-idioma" class="btn-secundario">Escolher Outro Idioma 🌍</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="game.js"></script>
+</body>
 </html>
