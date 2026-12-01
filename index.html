@@ -8,13 +8,16 @@
 </head>
 <body>
   <main class="container-principal" id="app">
-    <!-- Cabeçalho com título, barra de progresso e botão de tema -->
+    <!-- Cabeçalho com título, vidas gerais, barra de progresso e botão de tema -->
     <header class="cabecalho">
       <div class="info-topo">
         <span class="badge-titulo">✈️ Estação Poliglota</span>
-        <button type="button" id="btn-tema" class="btn-icone" aria-label="Alternar tema claro ou escuro" title="Mudar tema">
-          🌓 Tema
-        </button>
+        <div class="acoes-topo">
+          <span class="badge-vidas" id="badge-vidas" hidden aria-label="Vidas restantes">❤️❤️❤️❤️❤️</span>
+          <button type="button" id="btn-tema" class="btn-icone" aria-label="Alternar tema claro ou escuro" title="Mudar tema">
+            🌓 Tema
+          </button>
+        </div>
       </div>
       <div class="barra-status" id="barra-status" hidden>
         <span id="texto-fase">Fase 1/10</span>
@@ -32,12 +35,37 @@
         <span class="nuvem nuvem-2">☁️</span>
       </div>
       <div class="elemento-central" id="icone-cenario">🛫</div>
-      <p class="legenda-cenario" id="legenda-cenario">Escolha a dificuldade e seu destino para decolar!</p>
+      <p class="legenda-cenario" id="legenda-cenario">Bem-vindo ao embarque internacional!</p>
+    </section>
+
+    <!-- Tela 0: Capa de Abertura do Jogo -->
+    <section class="tela ativa" id="tela-capa">
+      <div class="cartao-capa">
+        <div class="etiquetas-capa">
+          <span class="selo-idioma">🇬🇧 English</span>
+          <span class="selo-idioma">🇫🇷 Français</span>
+        </div>
+        <h1 class="titulo-capa">Estação Poliglota</h1>
+        <p class="descricao-capa">
+          Embarque nesta jornada pelo mundo! Aprenda dicas rápidas de gramática, leia placas pelas ruas e converse em outro idioma.
+        </p>
+
+        <ul class="regras-capa">
+          <li>🎯 <strong>10 desafios</strong> por viagem (questões novas a cada partida)</li>
+          <li>❤️ <strong>5 vidas no total:</strong> cada erro tira 1 vida; se errar 5 vezes, o jogo acaba!</li>
+          <li>🔄 <strong>Revisão final:</strong> refaça os erros no final para bater a meta</li>
+        </ul>
+
+        <p class="creditos-capa">Criado por <strong>Julio Cesar • 9C</strong></p>
+      </div>
+      <button type="button" id="btn-abrir-jogo" class="btn-primario btn-destaque-capa">
+        Iniciar Viagem 🛫
+      </button>
     </section>
 
     <!-- Tela 1: Escolha de dificuldade e idioma -->
-    <section class="tela ativa" id="tela-inicio">
-      <h1>Para onde vamos viajar hoje?</h1>
+    <section class="tela" id="tela-inicio" hidden>
+      <h2>Prepare seu passaporte</h2>
       <p class="subtitulo">
         1. Escolha o nível de dificuldade da viagem:
       </p>
@@ -72,7 +100,7 @@
           <small>Expressões, placas e conversas</small>
         </button>
       </div>
-      <p class="meta-info" id="texto-meta-inicio">🎯 Nível Médio: acerte pelo menos <strong>7 de 10</strong> desafios (com revisão dos erros no final!).</p>
+      <p class="meta-info" id="texto-meta-inicio">🎯 Nível Médio: acerte pelo menos <strong>7 de 10</strong> desafios (você tem 5 vidas!).</p>
     </section>
 
     <!-- Tela 2: Cartão de Dica Gramatical antes da etapa -->
@@ -110,7 +138,7 @@
 
     <!-- Tela 4: Resultado Final -->
     <section class="tela" id="tela-fim" hidden>
-      <div class="cartao-resultado">
+      <div class="cartao-resultado" id="cartao-resultado">
         <div class="icone-resultado" id="icone-resultado">🏆</div>
         <h2 id="titulo-resultado">Viagem Concluída!</h2>
         <p class="resumo-pontos" id="resumo-pontos"></p>

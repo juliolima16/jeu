@@ -69,7 +69,7 @@ body {
   border: 1px solid var(--cor-borda);
 }
 
-/* Cabeçalho e barra de progresso */
+/* Cabeçalho, vidas e barra de progresso */
 .cabecalho {
   margin-bottom: 16px;
 }
@@ -78,13 +78,43 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.acoes-topo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .badge-titulo {
   font-weight: 700;
   font-size: 1.05rem;
   color: var(--cor-primaria);
+}
+
+.badge-vidas {
+  font-size: 0.95rem;
+  letter-spacing: 2px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background-color: var(--cor-destaque-bg);
+  border: 1px solid var(--cor-borda);
+}
+
+.badge-vidas[hidden] {
+  display: none;
+}
+
+.animar-perda-vida {
+  animation: tremerVida 0.4s ease;
+}
+
+@keyframes tremerVida {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
 }
 
 .barra-status {
@@ -152,6 +182,11 @@ body {
 .cenario-conversa {
   background: linear-gradient(135deg, #ddd6fe, #fbcfe8);
   color: #4c1d95;
+}
+
+.cenario-gameover {
+  background: linear-gradient(135deg, #fecaca, #fca5a5);
+  color: #7f1d1d;
 }
 
 .ceu-nuvens {
@@ -265,9 +300,69 @@ button:focus-visible {
   margin-top: 10px;
 }
 
-/* Tela inicial */
-h1 {
-  font-size: 1.5rem;
+/* Tela de Capa */
+.cartao-capa {
+  background-color: var(--cor-destaque-bg);
+  border: 1px solid var(--cor-borda);
+  border-radius: 16px;
+  padding: 20px;
+  text-align: center;
+}
+
+.etiquetas-capa {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.selo-idioma {
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background-color: var(--cor-cartao);
+  border: 1px solid var(--cor-borda);
+}
+
+.titulo-capa {
+  font-size: 1.85rem;
+  color: var(--cor-primaria);
+  margin-bottom: 8px;
+}
+
+.descricao-capa {
+  color: var(--cor-texto-suave);
+  margin-bottom: 16px;
+}
+
+.regras-capa {
+  list-style: none;
+  text-align: left;
+  background-color: var(--cor-cartao);
+  border: 1px solid var(--cor-borda);
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.94rem;
+  margin-bottom: 14px;
+}
+
+.creditos-capa {
+  font-size: 0.85rem;
+  color: var(--cor-texto-suave);
+}
+
+.btn-destaque-capa {
+  font-size: 1.1rem;
+  padding: 16px 20px;
+}
+
+/* Tela de Escolha (Dificuldade e Idioma) */
+h2 {
+  font-size: 1.35rem;
   margin-bottom: 10px;
 }
 
@@ -277,7 +372,6 @@ h1 {
   margin-bottom: 10px;
 }
 
-/* Seletor de Dificuldade */
 .grade-dificuldades {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -505,6 +599,12 @@ h1 {
   background-color: var(--cor-destaque-bg);
   border-radius: 16px;
   border: 1px solid var(--cor-borda);
+}
+
+.cartao-resultado.derrota {
+  background-color: var(--cor-erro-bg);
+  border-color: var(--cor-erro-borda);
+  color: var(--cor-erro-texto);
 }
 
 .icone-resultado {
