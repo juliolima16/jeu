@@ -1,6 +1,6 @@
 // ============================================================
 // JOGO: Estação Poliglota
-// Lógica completa das fases, dificuldades, dicas, revisão e portal
+// Lógica completa das fases, sorteio de questões, dicas e portal
 // ============================================================
 
 // Configurações de cada nível de dificuldade
@@ -28,7 +28,8 @@ const CONFIG_DIFICULDADES = {
   }
 };
 
-// Banco de conteúdos separados por idioma (Inglês e Francês)
+// Banco ampliado de conteúdos separados por idioma (Inglês e Francês)
+// Cada cenário possui 6 questões para sortearmos 10 diferentes a cada partida
 const CONTEUDO_IDIOMAS = {
   en: {
     nome: "Inglês",
@@ -54,6 +55,7 @@ const CONTEUDO_IDIOMAS = {
       }
     },
     questoes: [
+      // --- CENÁRIO 1: SALA DE AULA (6 opções, sorteia 3) ---
       {
         tipo: "Completar frase",
         cenario: "sala",
@@ -88,6 +90,46 @@ const CONTEUDO_IDIOMAS = {
         correta: 2,
         explicacao: "Com o pronome 'They' (eles/elas), sempre usamos 'are'."
       },
+      {
+        tipo: "Vocabulário",
+        cenario: "sala",
+        enunciado: "O professor pediu para você abrir um objeto na aula. O que é?",
+        frase: "Open your notebook, please.",
+        dicaExtra: "Na escola, 'notebook' é onde você escreve suas anotações (caderno).",
+        opcoes: [
+          "Abra seu caderno, por favor.",
+          "Feche sua mochila, por favor.",
+          "Pegue sua borracha, por favor."
+        ],
+        correta: 0,
+        explicacao: "'Notebook' em contexto escolar significa caderno (computador portátil é 'laptop')."
+      },
+      {
+        tipo: "Completar frase",
+        cenario: "sala",
+        enunciado: "Complete a frase sobre o que você gosta de estudar:",
+        frase: "I ___ English and Science every week.",
+        dicaExtra: "Com 'I' (eu), o verbo fica na sua forma normal, sem 's' no final.",
+        opcoes: ["study", "studies", "studying"],
+        correta: 0,
+        explicacao: "No presente simples, com 'I', usamos o verbo sem alterações: 'I study'."
+      },
+      {
+        tipo: "Tradução",
+        cenario: "sala",
+        enunciado: "Como você diz 'Eu não entendi' para o professor?",
+        frase: "Eu não entendi.",
+        dicaExtra: "O verbo entender em inglês é 'understand'.",
+        opcoes: [
+          "I don't understand.",
+          "I don't remember.",
+          "I don't know."
+        ],
+        correta: 0,
+        explicacao: "'I don't understand' significa 'Eu não entendo / não entendi'."
+      },
+
+      // --- CENÁRIO 2: PLACAS NA RUA (6 opções, sorteia 4) ---
       {
         tipo: "Ler placa",
         cenario: "placas",
@@ -141,6 +183,36 @@ const CONTEUDO_IDIOMAS = {
         explicacao: "'Gap' é espaço ou vão, e 'mind' aqui significa prestar atenção ou ter cuidado."
       },
       {
+        tipo: "Ler placa",
+        cenario: "placas",
+        enunciado: "Você vê esta placa perto de um jardim. O que ela pede?",
+        frase: "KEEP OFF THE GRASS",
+        dicaExtra: "'Grass' significa grama.",
+        opcoes: [
+          "Não pise na grama",
+          "Regue as plantas",
+          "Entrada para animais"
+        ],
+        correta: 0,
+        explicacao: "'Keep off' significa manter-se fora/longe, e 'grass' é grama."
+      },
+      {
+        tipo: "Ler placa",
+        cenario: "placas",
+        enunciado: "No aeroporto, qual placa leva você ao local de pegar as malas?",
+        frase: "Placa do aeroporto",
+        dicaExtra: "A palavra para bagagem/mala é parecida com 'bagagem' em português.",
+        opcoes: [
+          "Baggage Claim",
+          "Boarding Gate",
+          "Passport Control"
+        ],
+        correta: 0,
+        explicacao: "'Baggage Claim' é a esteira de retirada de bagagens."
+      },
+
+      // --- CENÁRIO 3: CONVERSAS NA CIDADE (6 opções, sorteia 3) ---
+      {
         tipo: "Conversa",
         cenario: "conversa",
         enunciado: "Você está em uma padaria e quer pedir um suco de laranja:",
@@ -173,6 +245,40 @@ const CONTEUDO_IDIOMAS = {
         opcoes: ["welcome", "please", "sorry"],
         correta: 0,
         explicacao: "'You're welcome' é a expressão padrão em inglês para dizer 'De nada'."
+      },
+      {
+        tipo: "Conversa",
+        cenario: "conversa",
+        enunciado: "Você quer saber o preço de uma camiseta na loja. O que pergunta?",
+        frase: "___ much is this T-shirt?",
+        dicaExtra: "Para perguntar preço, usamos 'How much...'.",
+        opcoes: ["How", "Who", "When"],
+        correta: 0,
+        explicacao: "'How much' significa 'quanto custa' ou 'quanto é'."
+      },
+      {
+        tipo: "Tradução",
+        cenario: "conversa",
+        enunciado: "O atendente do restaurante pergunta para você:",
+        frase: "Would you like the bill?",
+        dicaExtra: "No restaurante, 'bill' (ou 'check') é o papel com o valor para pagar.",
+        opcoes: [
+          "Você gostaria do cardápio?",
+          "Você gostaria da conta?",
+          "Você gostaria de sobremesa?"
+        ],
+        correta: 1,
+        explicacao: "'The bill' significa a conta no restaurante."
+      },
+      {
+        tipo: "Conversa",
+        cenario: "conversa",
+        enunciado: "Alguém pediu ajuda, mas você não sabe o caminho. Como responde?",
+        frase: "Sorry, I ___ from here.",
+        dicaExtra: "Para dizer 'eu não sou daqui', usamos 'I am not' (ou 'I'm not').",
+        opcoes: ["am not", "is not", "are not"],
+        correta: 0,
+        explicacao: "Com 'I', a forma negativa é 'I am not' (não sou/não estou)."
       }
     ]
   },
@@ -201,6 +307,7 @@ const CONTEUDO_IDIOMAS = {
       }
     },
     questoes: [
+      // --- CENÁRIO 1: SALA DE AULA (6 opções, sorteia 3) ---
       {
         tipo: "Completar frase",
         cenario: "sala",
@@ -235,6 +342,46 @@ const CONTEUDO_IDIOMAS = {
         correta: 0,
         explicacao: "Na expressão 'Comment vas-tu ?', usamos 'vas' (do verbo aller, ir) para perguntar como a pessoa vai."
       },
+      {
+        tipo: "Vocabulário",
+        cenario: "sala",
+        enunciado: "O professor diz para você pegar um objeto na mochila. Qual é?",
+        frase: "Prends ton stylo.",
+        dicaExtra: "'Stylo' é o objeto usado para escrever à tinta.",
+        opcoes: [
+          "Pegue sua caneta.",
+          "Pegue sua régua.",
+          "Pegue seu livro."
+        ],
+        correta: 0,
+        explicacao: "'Stylo' significa caneta em francês."
+      },
+      {
+        tipo: "Completar frase",
+        cenario: "sala",
+        enunciado: "Complete a frase dizendo o idioma que você fala:",
+        frase: "Je ___ un peu français. (Eu falo um pouco de francês.)",
+        dicaExtra: "Com 'Je', o verbo 'parler' (falar) termina com a letra 'e'.",
+        opcoes: ["parle", "parles", "parlons"],
+        correta: 0,
+        explicacao: "Para 'Je' (eu), conjugamos 'Je parle' (eu falo)."
+      },
+      {
+        tipo: "Tradução",
+        cenario: "sala",
+        enunciado: "Como você diz 'Até amanhã!' ao sair da escola?",
+        frase: "Até amanhã!",
+        dicaExtra: "A palavra para amanhã em francês é 'demain'.",
+        opcoes: [
+          "À demain !",
+          "À bientôt !",
+          "Bonsoir !"
+        ],
+        correta: 0,
+        explicacao: "'À demain' significa 'Até amanhã' ('Bonsoir' é boa noite)."
+      },
+
+      // --- CENÁRIO 2: PLACAS NA RUA (6 opções, sorteia 4) ---
       {
         tipo: "Ler placa",
         cenario: "placas",
@@ -288,6 +435,36 @@ const CONTEUDO_IDIOMAS = {
         explicacao: "'Ouvert' significa aberto (o contrário é 'Fermé', fechado)."
       },
       {
+        tipo: "Ler placa",
+        cenario: "placas",
+        enunciado: "Você vê uma placa escrita 'INTERDIT DE STATIONNER'. O que significa?",
+        frase: "INTERDIT DE STATIONNER",
+        dicaExtra: "'Interdit' lembra interditado/proibido.",
+        opcoes: [
+          "Proibido estacionar",
+          "Estacionamento gratuito",
+          "Área escolar"
+        ],
+        correta: 0,
+        explicacao: "'Interdit de stationner' significa proibido estacionar."
+      },
+      {
+        tipo: "Ler placa",
+        cenario: "placas",
+        enunciado: "Na rua, uma placa aponta para 'CENTRE-VILLE'. Para onde você vai?",
+        frase: "CENTRE-VILLE",
+        dicaExtra: "'Ville' significa cidade.",
+        opcoes: [
+          "Para o centro da cidade",
+          "Para o aeroporto",
+          "Para a praia"
+        ],
+        correta: 0,
+        explicacao: "'Centre-ville' significa centro da cidade."
+      },
+
+      // --- CENÁRIO 3: CONVERSAS NA CIDADE (6 opções, sorteia 3) ---
+      {
         tipo: "Conversa",
         cenario: "conversa",
         enunciado: "Você quer pedir uma água em um café. Qual é a forma mais educada?",
@@ -320,6 +497,40 @@ const CONTEUDO_IDIOMAS = {
         opcoes: ["journée", "nuit", "pomme"],
         correta: 0,
         explicacao: "'Bonne journée' é usado para desejar um bom dia ao se despedir."
+      },
+      {
+        tipo: "Conversa",
+        cenario: "conversa",
+        enunciado: "Você quer perguntar quanto custa um suco. Como se diz?",
+        frase: "C'est ___ ?",
+        dicaExtra: "A palavra para 'quanto' em francês é 'combien'.",
+        opcoes: ["combien", "pourquoi", "quand"],
+        correta: 0,
+        explicacao: "'C'est combien ?' é a forma mais comum de perguntar 'Quanto custa?'."
+      },
+      {
+        tipo: "Tradução",
+        cenario: "conversa",
+        enunciado: "Alguém esbarra em você na calçada e diz:",
+        frase: "Excusez-moi !",
+        dicaExtra: "É muito parecido com 'Excuse me' em inglês.",
+        opcoes: [
+          "Com licença / Desculpe-me!",
+          "Muito prazer!",
+          "Parabéns!"
+        ],
+        correta: 0,
+        explicacao: "'Excusez-moi' significa 'Com licença' ou 'Desculpe-me'."
+      },
+      {
+        tipo: "Conversa",
+        cenario: "conversa",
+        enunciado: "Complete a resposta quando alguém agradece você:",
+        frase: "— Merci ! — De ___ !",
+        dicaExtra: "Para dizer 'De nada' em francês, usamos 'De rien'.",
+        opcoes: ["rien", "oui", "non"],
+        correta: 0,
+        explicacao: "'De rien' significa literalmente 'De nada'."
       }
     ]
   }
@@ -328,6 +539,8 @@ const CONTEUDO_IDIOMAS = {
 // Variáveis de estado do jogo
 let dificuldadeAtual = "medio";
 let idiomaAtual = "en";
+let questoesPartidaAtual = [];
+let ultimosEnunciadosPorIdioma = { en: [], fr: [] };
 let indiceQuestao = 0;
 let acertos = 0;
 let filaErros = [];
@@ -367,6 +580,60 @@ const caixaFeedback = document.getElementById("caixa-feedback");
 const tituloFeedback = document.getElementById("titulo-feedback");
 const textoFeedback = document.getElementById("texto-feedback");
 const btnProximo = document.getElementById("btn-proximo");
+
+// ============================================================
+// FUNÇÕES DE SORTEIO E EMBARALHAMENTO
+// ============================================================
+function embaralharLista(lista) {
+  const copia = [...lista];
+  for (let i = copia.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copia[i], copia[j]] = [copia[j], copia[i]];
+  }
+  return copia;
+}
+
+function prepararQuestaoComOpcoesEmbaralhadas(questaoOriginal) {
+  const textoCorreto = questaoOriginal.opcoes[questaoOriginal.correta];
+  const opcoesEmbaralhadas = embaralharLista(questaoOriginal.opcoes);
+  return {
+    ...questaoOriginal,
+    opcoes: opcoesEmbaralhadas,
+    correta: opcoesEmbaralhadas.indexOf(textoCorreto)
+  };
+}
+
+function sortearQuestoesDaPartida(idioma) {
+  const todasQuestoes = CONTEUDO_IDIOMAS[idioma].questoes;
+  const anteriores = ultimosEnunciadosPorIdioma[idioma] || [];
+
+  // Separa por cenário para manter a jornada:
+  // 3 na sala de aula + 4 nas placas + 3 nas conversas = 10 fases
+  const planosCenario = [
+    { cenario: "sala", quantidade: 3 },
+    { cenario: "placas", quantidade: 4 },
+    { cenario: "conversa", quantidade: 3 }
+  ];
+
+  const selecionadas = [];
+
+  planosCenario.forEach(({ cenario, quantidade }) => {
+    const doCenario = todasQuestoes.filter((q) => q.cenario === cenario);
+    // Dá prioridade às questões que não caíram na última partida
+    const inedita = embaralharLista(doCenario.filter((q) => !anteriores.includes(q.frase)));
+    const repetida = embaralharLista(doCenario.filter((q) => anteriores.includes(q.frase)));
+    const poolOrdenado = [...inedita, ...repetida];
+
+    const escolhidas = poolOrdenado
+      .slice(0, quantidade)
+      .map(prepararQuestaoComOpcoesEmbaralhadas);
+
+    selecionadas.push(...escolhidas);
+  });
+
+  ultimosEnunciadosPorIdioma[idioma] = selecionadas.map((q) => q.frase);
+  return selecionadas;
+}
 
 // ============================================================
 // INTEGRAÇÃO COM O PORTAL (Mensagens postMessage)
@@ -441,7 +708,7 @@ function atualizarCenario(tipoCenario, textoCustomizado) {
 }
 
 function atualizarBarraStatus() {
-  const totalFases = CONTEUDO_IDIOMAS[idiomaAtual].questoes.length;
+  const totalFases = questoesPartidaAtual.length;
   if (emModoRevisao) {
     textoFase.textContent = `Revisão (${filaErros.length} restante${filaErros.length > 1 ? "s" : ""})`;
     barraProgresso.style.width = "100%";
@@ -468,6 +735,7 @@ function selecionarDificuldade(novaDificuldade) {
 
 function iniciarViagem(idioma) {
   idiomaAtual = idioma;
+  questoesPartidaAtual = sortearQuestoesDaPartida(idiomaAtual);
   indiceQuestao = 0;
   acertos = 0;
   filaErros = [];
@@ -505,9 +773,8 @@ function carregarQuestaoAtual() {
   listaOpcoes.innerHTML = "";
 
   const configDif = CONFIG_DIFICULDADES[dificuldadeAtual];
-  const questoes = CONTEUDO_IDIOMAS[idiomaAtual].questoes;
   const indiceReal = emModoRevisao ? filaErros[0] : indiceQuestao;
-  const questao = questoes[indiceReal];
+  const questao = questoesPartidaAtual[indiceReal];
 
   atualizarBarraStatus();
   atualizarCenario(questao.cenario);
@@ -518,7 +785,6 @@ function carregarQuestaoAtual() {
   textoEnunciado.textContent = questao.enunciado;
   fraseDestaque.textContent = questao.frase;
 
-  // Mostra dica extra dentro da pergunta apenas no modo Fácil
   if (configDif.mostrarDicaNaQuestao && questao.dicaExtra) {
     dicaApoioFacil.textContent = `💡 Dica: ${questao.dicaExtra}`;
     dicaApoioFacil.hidden = false;
@@ -542,9 +808,8 @@ function verificarResposta(indiceEscolhido, botaoClicado) {
   if (respondeuAtual) return;
   respondeuAtual = true;
 
-  const questoes = CONTEUDO_IDIOMAS[idiomaAtual].questoes;
   const indiceReal = emModoRevisao ? filaErros[0] : indiceQuestao;
-  const questao = questoes[indiceReal];
+  const questao = questoesPartidaAtual[indiceReal];
   const todosBotoes = listaOpcoes.querySelectorAll(".btn-opcao");
 
   todosBotoes.forEach((btn, idx) => {
@@ -583,7 +848,6 @@ function verificarResposta(indiceEscolhido, botaoClicado) {
 
 function avancarEtapa() {
   const configDif = CONFIG_DIFICULDADES[dificuldadeAtual];
-  const questoes = CONTEUDO_IDIOMAS[idiomaAtual].questoes;
 
   if (!emModoRevisao) {
     indiceQuestao += 1;
@@ -599,7 +863,7 @@ function avancarEtapa() {
       return;
     }
 
-    if (indiceQuestao < questoes.length) {
+    if (indiceQuestao < questoesPartidaAtual.length) {
       carregarQuestaoAtual();
       return;
     }
@@ -623,7 +887,7 @@ function avancarEtapa() {
 
 function finalizarJogo() {
   const configDif = CONFIG_DIFICULDADES[dificuldadeAtual];
-  const totalFases = CONTEUDO_IDIOMAS[idiomaAtual].questoes.length;
+  const totalFases = questoesPartidaAtual.length;
   const metaMinima = configDif.metaMinima;
   const venceu = acertos >= metaMinima;
   const tempoTotalMs = Date.now() - tempoInicio;
