@@ -268,12 +268,46 @@ button:focus-visible {
 /* Tela inicial */
 h1 {
   font-size: 1.5rem;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 }
 
 .subtitulo {
   color: var(--cor-texto-suave);
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+/* Seletor de Dificuldade */
+.grade-dificuldades {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
   margin-bottom: 18px;
+}
+
+.btn-dificuldade {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 10px 8px;
+  background-color: var(--cor-destaque-bg);
+  color: var(--cor-texto);
+  border: 2px solid var(--cor-borda);
+  font-size: 0.95rem;
+}
+
+.btn-dificuldade small {
+  font-weight: 400;
+  font-size: 0.78rem;
+  color: var(--cor-texto-suave);
+}
+
+.btn-dificuldade.selecionada {
+  border-color: var(--cor-primaria);
+  background-color: var(--cor-cartao);
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
 }
 
 .grade-idiomas {
@@ -357,7 +391,7 @@ h1 {
   margin-bottom: 10px;
 }
 
-.tag-tipo, .tag-revisao {
+.tag-tipo, .tag-nivel, .tag-revisao {
   font-size: 0.82rem;
   font-weight: 700;
   padding: 4px 10px;
@@ -383,7 +417,20 @@ h1 {
   background-color: var(--cor-destaque-bg);
   border-left: 4px solid var(--cor-primaria);
   border-radius: 10px;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
+}
+
+.dica-apoio-facil {
+  font-size: 0.92rem;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background-color: var(--cor-dica-bg);
+  border: 1px solid var(--cor-dica-borda);
+  margin-bottom: 14px;
+}
+
+.dica-apoio-facil[hidden] {
+  display: none;
 }
 
 .lista-opcoes {
@@ -471,7 +518,8 @@ h1 {
   margin: 8px 0;
 }
 
-@media (max-width: 480px) {
+@media (max-width: 520px) {
+  .grade-dificuldades,
   .grade-idiomas {
     grid-template-columns: 1fr;
   }

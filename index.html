@@ -32,14 +32,33 @@
         <span class="nuvem nuvem-2">☁️</span>
       </div>
       <div class="elemento-central" id="icone-cenario">🛫</div>
-      <p class="legenda-cenario" id="legenda-cenario">Escolha seu destino para decolar!</p>
+      <p class="legenda-cenario" id="legenda-cenario">Escolha a dificuldade e seu destino para decolar!</p>
     </section>
 
-    <!-- Tela 1: Escolha do idioma -->
+    <!-- Tela 1: Escolha de dificuldade e idioma -->
     <section class="tela ativa" id="tela-inicio">
       <h1>Para onde vamos viajar hoje?</h1>
       <p class="subtitulo">
-        Escolha um idioma para aprender dicas rápidas de gramática, traduzir frases do dia a dia e praticar vocabulário.
+        1. Escolha o nível de dificuldade da viagem:
+      </p>
+
+      <div class="grade-dificuldades" role="group" aria-label="Escolha a dificuldade">
+        <button type="button" class="btn-dificuldade" data-dificuldade="facil">
+          <span>🌱 Fácil</span>
+          <small>Meta: 6/10 + Dicas extras</small>
+        </button>
+        <button type="button" class="btn-dificuldade selecionada" data-dificuldade="medio">
+          <span>✈️ Médio</span>
+          <small>Meta: 7/10 • Padrão</small>
+        </button>
+        <button type="button" class="btn-dificuldade" data-dificuldade="dificil">
+          <span>🔥 Difícil</span>
+          <small>Meta: 9/10 • Sem dicas</small>
+        </button>
+      </div>
+
+      <p class="subtitulo">
+        2. Agora escolha o idioma para embarcar:
       </p>
       <div class="grade-idiomas">
         <button type="button" class="btn-idioma" data-idioma="en">
@@ -53,7 +72,7 @@
           <small>Expressões, placas e conversas</small>
         </button>
       </div>
-      <p class="meta-info">🎯 Meta para vencer: acertar pelo menos <strong>7 de 10</strong> desafios (com revisão dos erros no final!).</p>
+      <p class="meta-info" id="texto-meta-inicio">🎯 Nível Médio: acerte pelo menos <strong>7 de 10</strong> desafios (com revisão dos erros no final!).</p>
     </section>
 
     <!-- Tela 2: Cartão de Dica Gramatical antes da etapa -->
@@ -71,11 +90,13 @@
     <section class="tela" id="tela-jogo" hidden>
       <div class="cabecalho-questao">
         <span class="tag-tipo" id="tag-tipo">Tradução</span>
+        <span class="tag-nivel" id="tag-nivel">✈️ Médio</span>
         <span class="tag-revisao" id="tag-revisao" hidden>🔄 Revisão do Erro</span>
       </div>
 
       <h2 class="enunciado" id="texto-enunciado"></h2>
       <div class="frase-destaque" id="frase-destaque"></div>
+      <p class="dica-apoio-facil" id="dica-apoio-facil" hidden></p>
 
       <div class="lista-opcoes" id="lista-opcoes" role="group" aria-label="Opções de resposta"></div>
 
@@ -97,7 +118,7 @@
       </div>
       <div class="acoes-finais">
         <button type="button" id="btn-jogar-novamente" class="btn-primario">Jogar Novamente 🔄</button>
-        <button type="button" id="btn-trocar-idioma" class="btn-secundario">Escolher Outro Idioma 🌍</button>
+        <button type="button" id="btn-trocar-idioma" class="btn-secundario">Mudar Idioma ou Dificuldade 🌍</button>
       </div>
     </section>
   </main>
